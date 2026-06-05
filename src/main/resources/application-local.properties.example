@@ -1,0 +1,22 @@
+# Local overrides — copy to application-local.properties (gitignored) in this folder.
+# Spring Boot loads application-local.properties automatically via spring.config.import.
+
+# Database
+DB_URL=jdbc:postgresql://localhost:5432/billing_db
+DB_USERNAME=postgres
+DB_PASSWORD=your_db_password
+
+# Mail (leave MAIL_PASSWORD empty to use console/log delivery)
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your_email@example.com
+MAIL_PASSWORD=your_smtp_app_password
+MAIL_FROM=no-reply@wasac.local
+# app.mail.mode=smtp
+
+# Security — generate with: openssl rand -base64 32
+JWT_SECRET=your_base64_jwt_secret_min_256_bits
+
+# Seed admin (first startup only)
+ADMIN_EMAIL=admin@wasac.local
+ADMIN_PASSWORD=change_me
