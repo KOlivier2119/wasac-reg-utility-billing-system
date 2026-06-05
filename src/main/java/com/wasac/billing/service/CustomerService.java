@@ -18,6 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class CustomerService {
 
+    private static final String PROFILE_ADDRESS_PLACEHOLDER = "Address to be updated";
+    private static final String PROFILE_PHONE_PLACEHOLDER = "+250000000000";
+
     private final CustomerRepository customerRepository;
     private final UserRepository userRepository;
 
@@ -68,6 +71,60 @@ public class CustomerService {
     public Customer getCustomerForUser(Long userId) {
         return customerRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("No customer profile linked to user: " + userId));
+    }
+
+    @Transactional
+    public void ensureCustomerProfileForUser(User user) {
+        if (user == null || user.getId() == null) {
+            throw new IllegalArgumentException("User must exist before provisioning a customer profile");
+        }
+
+        if (customerRepository.findByUserId(user.getId()).isPresent()) {
+            return;
+        }
+
+        String nationalId = user.getNationalId().trim();
+        String email = user.getEmail().trim().toLowerCase();
+        String phoneNumber = normalizePhone(user.getPhoneNumber());
+        String fullNames = user.getFullNames().trim();
+
+        Customer existingByNationalId = customerRepository.findByNationalId(nationalId).orElse(null);
+        Customer existingByEmail = customerRepository.findByEmail(email).orElse(null);
+
+        if (existingByNationalId != null && existingByEmail != null
+                && !existingByNationalId.getId().equals(existingByEmail.getId())) {
+            throw new DuplicateCustomerException(
+                    "Cannot auto-create customer profile because email and national ID belong to different customer records");
+        }
+
+        Customer existing = existingByNationalId != null ? existingByNationalId : existingByEmail;
+        if (existing != null) {
+            if (existing.getUser() != null && !existing.getUser().getId().equals(user.getId())) {
+                throw new DuplicateCustomerException(
+                        "Cannot link this account: customer profile is already linked to another user");
+            }
+            existing.setUser(user);
+            customerRepository.save(existing);
+            return;
+        }
+
+        Customer customer = Customer.builder()
+                .fullNames(fullNames)
+                .nationalId(nationalId)
+                .email(email)
+                .phoneNumber(phoneNumber)
+                .address(PROFILE_ADDRESS_PLACEHOLDER)
+                .status(EntityStatus.ACTIVE)
+                .user(user)
+                .build();
+        customerRepository.save(customer);
+    }
+
+    private String normalizePhone(String phoneNumber) {
+        if (phoneNumber == null || phoneNumber.isBlank()) {
+            return PROFILE_PHONE_PLACEHOLDER;
+        }
+        return phoneNumber.trim();
     }
 
     private CustomerResponse toResponse(Customer customer) {

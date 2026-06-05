@@ -50,6 +50,15 @@ flowchart TB
 | **FINANCE** | `/api/finance/**` | Approve bills, record payments |
 | **CUSTOMER** | `/api/customer/**` | View own bills, payments, notifications |
 
+## Customer onboarding behavior
+
+- `POST /api/auth/register` creates a `User` with role `CUSTOMER` in `INACTIVE` status and sends OTP.
+- `POST /api/auth/otp/verify` with `purpose=EMAIL_VERIFICATION` activates that user and auto-provisions a linked `Customer` profile.
+- Auto-provisioned customer defaults:
+  - `address = "Address to be updated"`
+  - `phoneNumber = +250000000000` only when phone is missing on the user record
+- This removes the need for admins to manually duplicate the same person in `/api/admin/customers` after self-registration.
+
 ## Bill Processing Flow
 
 ```mermaid

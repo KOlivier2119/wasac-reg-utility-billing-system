@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Utility bill generated</title>
+</head>
+<body>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0;padding:0;background-color:#f1f5f9;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+    <tr>
+        <td align="center" style="padding:32px 16px;">
+            <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(15,23,42,0.08);">
+                <tr>
+                    <td style="background:linear-gradient(135deg,#1d4ed8 0%,#3b82f6 100%);padding:28px 32px;">
+                        <p style="margin:0;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.82);"
+                           th:text="${appName}">WASAC Utility Billing</p>
+                        <h1 style="margin:8px 0 0;font-size:24px;line-height:1.3;font-weight:700;color:#ffffff;">
+                            Your utility bill is ready
+                        </h1>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:32px;">
+                        <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#334155;">
+                            Dear <strong th:text="${customerName}">Customer</strong>,
+                        </p>
+                        <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#475569;">
+                            Your <strong th:text="${billingPeriod}">06/2026</strong> utility bill of
+                            <strong th:text="${totalAmount}">0 FRW</strong> has been generated.
+                            The outstanding balance is <strong th:text="${outstandingBalance}">0 FRW</strong>.
+                        </p>
+                        <p style="margin:0;font-size:14px;line-height:1.6;color:#64748b;">
+                            Sign in to your customer portal to view bill details and payment history.
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:0 32px 28px;">
+                        <p style="margin:0;font-size:12px;color:#94a3b8;">
+                            &copy; <span th:text="${year}">2026</span>
+                            <span th:text="${appName}">WASAC Utility Billing</span>
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

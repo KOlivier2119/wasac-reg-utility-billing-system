@@ -53,6 +53,26 @@ CREATE DATABASE utility_billing;
 
 Signup, login, OTP verification, password reset.
 
+For self-registered customer users:
+- `POST /api/auth/register` creates an `INACTIVE` customer-role account.
+- `POST /api/auth/otp/verify` with `EMAIL_VERIFICATION` now auto-creates the linked billing `Customer` profile.
+- Default placeholders are used for incomplete billing data at first verification:
+  - `address`: `Address to be updated`
+  - `phoneNumber`: `+250000000000` (only if missing on user)
+
+### Password policy
+
+Passwords must be **8-72 characters** and include at least:
+- 1 uppercase letter
+- 1 lowercase letter
+- 1 digit
+- 1 special character
+
+This policy is enforced on:
+- `POST /api/auth/register`
+- `POST /api/auth/reset-password`
+- `POST /api/admin/users`
+
 ### Protected (Bearer JWT)
 
 | Prefix | Role | Purpose |

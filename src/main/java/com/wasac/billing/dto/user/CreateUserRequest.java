@@ -1,5 +1,14 @@
 package com.wasac.billing.dto.user;
 
+import static com.wasac.billing.validation.PasswordPolicy.MESSAGE;
+import static com.wasac.billing.validation.PasswordPolicy.OWASP_BASIC_REGEX;
+import static com.wasac.billing.validation.InputValidationPolicy.NAME_MESSAGE;
+import static com.wasac.billing.validation.InputValidationPolicy.NAME_REGEX;
+import static com.wasac.billing.validation.InputValidationPolicy.NATIONAL_ID_MESSAGE;
+import static com.wasac.billing.validation.InputValidationPolicy.NATIONAL_ID_REGEX;
+import static com.wasac.billing.validation.InputValidationPolicy.RW_PHONE_MESSAGE;
+import static com.wasac.billing.validation.InputValidationPolicy.RW_PHONE_REGEX;
+
 import com.wasac.billing.enums.Role;
 import com.wasac.billing.enums.UserStatus;
 import jakarta.validation.constraints.Email;
@@ -9,13 +18,22 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record CreateUserRequest(
-        @NotBlank @Size(max = 100) String firstName,
-        @NotBlank @Size(max = 100) String lastName,
+        @NotBlank
+        @Size(min = 2, max = 100, message = "First name must be between 2 and 100 characters")
+        @Pattern(regexp = NAME_REGEX, message = NAME_MESSAGE)
+                String firstName,
+        @NotBlank
+        @Size(min = 2, max = 100, message = "Last name must be between 2 and 100 characters")
+        @Pattern(regexp = NAME_REGEX, message = NAME_MESSAGE)
+                String lastName,
         @NotBlank @Email String email,
-        @NotBlank @Pattern(regexp = "\\d{16}", message = "National ID must be exactly 16 digits")
+        @NotBlank @Pattern(regexp = NATIONAL_ID_REGEX, message = NATIONAL_ID_MESSAGE)
                 String nationalId,
-        @Size(max = 20) String phoneNumber,
-        @NotBlank @Size(min = 8, max = 72) String password,
+        @Pattern(regexp = RW_PHONE_REGEX, message = RW_PHONE_MESSAGE) String phoneNumber,
+        @NotBlank
+        @Size(min = 8, max = 72, message = "Password must be between 8 and 72 characters")
+        @Pattern(regexp = OWASP_BASIC_REGEX, message = MESSAGE)
+                String password,
         @NotNull Role role,
         UserStatus status
 ) {}

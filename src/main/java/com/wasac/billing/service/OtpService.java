@@ -30,6 +30,7 @@ public class OtpService {
     private final MailService mailService;
     private final AuthService authService;
     private final OtpDeliveryService otpDeliveryService;
+    private final CustomerService customerService;
 
     public MessageResponse sendOtp(OtpSendRequest request) {
         otpDeliveryService.sendOtp(request.email(), request.purpose());
@@ -82,6 +83,7 @@ public class OtpService {
             case EMAIL_VERIFICATION -> {
                 user.setStatus(UserStatus.ACTIVE);
                 userRepository.save(user);
+                customerService.ensureCustomerProfileForUser(user);
                 mailService.sendWelcomeEmail(user.getEmail(), user.getFirstName());
                 yield OtpVerifyResponse.message("Email verified successfully. You can now log in.");
             }

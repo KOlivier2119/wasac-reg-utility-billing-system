@@ -5,6 +5,7 @@ import com.wasac.billing.enums.OtpPurpose;
 import jakarta.annotation.PostConstruct;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import java.math.BigDecimal;
 import java.time.Year;
 import java.util.HashMap;
 import java.util.Map;
@@ -86,6 +87,62 @@ public class MailService {
                 "mail/password-reset",
                 baseVars(firstName, expirationMinutes, Map.of("actionUrl", resetUrl)));
         log.info("Password reset email dispatched to {}", to);
+    }
+
+    public void sendBillGeneratedEmail(
+            String to,
+            String customerName,
+            String billingPeriod,
+            BigDecimal totalAmount,
+            BigDecimal outstandingBalance) {
+        sendBillingEmail(
+                to,
+                "Your utility bill — " + billingPeriod,
+                "mail/bill-generated",
+                customerName,
+                billingPeriod,
+                Map.of(
+                        "totalAmount", formatAmount(totalAmount),
+                        "outstandingBalance", formatAmount(outstandingBalance)));
+    }
+
+    public void sendPaymentCompleteEmail(
+            String to,
+            String customerName,
+            String billingPeriod,
+            BigDecimal totalAmount,
+            BigDecimal amountPaid) {
+        sendBillingEmail(
+                to,
+                "Payment received — " + billingPeriod,
+                "mail/payment-complete",
+                customerName,
+                billingPeriod,
+                Map.of(
+                        "totalAmount", formatAmount(totalAmount),
+                        "amountPaid", formatAmount(amountPaid)));
+    }
+
+    private void sendBillingEmail(
+            String to,
+            String subject,
+            String template,
+            String customerName,
+            String billingPeriod,
+            Map<String, Object> extra) {
+        try {
+            Map<String, Object> vars = baseVars(customerName, 0, extra);
+            vars.put("customerName", customerName);
+            vars.put("billingPeriod", billingPeriod);
+            sendHtml(to, subject, template, vars);
+            log.info("Billing email dispatched to {} ({})", to, subject);
+        } catch (RuntimeException ex) {
+            log.error("Failed to send billing email to {} ({}): {}", to, subject, ex.getMessage());
+        }
+    }
+
+    private static String formatAmount(BigDecimal amount) {
+        return amount.setScale(2, java.math.RoundingMode.HALF_UP) + " FRW";
     }
 
     private Map<String, Object> baseVars(String firstName, long expirationMinutes, Map<String, Object> extra) {

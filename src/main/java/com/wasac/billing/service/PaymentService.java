@@ -12,6 +12,7 @@ import com.wasac.billing.exception.InactiveCustomerException;
 import com.wasac.billing.exception.InsufficientPaymentException;
 import com.wasac.billing.repository.BillRepository;
 import com.wasac.billing.repository.PaymentRepository;
+import com.wasac.billing.service.mail.MailService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
@@ -26,6 +27,7 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final BillRepository billRepository;
     private final BillingService billingService;
+    private final MailService mailService;
 
     public List<PaymentResponse> findAll() {
         return paymentRepository.findAll().stream().map(this::toResponse).toList();
@@ -68,12 +70,24 @@ public class PaymentService {
         bill.setOutstandingBalance(bill.getTotalAmount().subtract(newAmountPaid)
                 .setScale(2, RoundingMode.HALF_UP));
 
-        if (bill.getOutstandingBalance().compareTo(BigDecimal.ZERO) <= 0) {
+        boolean fullyPaid = bill.getOutstandingBalance().compareTo(BigDecimal.ZERO) <= 0;
+        if (fullyPaid) {
             bill.setOutstandingBalance(BigDecimal.ZERO);
             bill.setStatus(BillStatus.PAID);
         }
 
         billRepository.save(bill);
+
+        if (fullyPaid) {
+            var customer = bill.getCustomer();
+            mailService.sendPaymentCompleteEmail(
+                    customer.getEmail(),
+                    customer.getFullNames(),
+                    String.format("%02d/%d", bill.getBillingMonth(), bill.getBillingYear()),
+                    bill.getTotalAmount(),
+                    bill.getAmountPaid());
+        }
+
         return toResponse(payment);
     }
 

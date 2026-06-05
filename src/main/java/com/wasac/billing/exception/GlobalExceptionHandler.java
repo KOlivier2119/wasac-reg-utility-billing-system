@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.exc.InvalidFormatException;
 import org.springframework.mail.MailAuthenticationException;
 import org.springframework.mail.MailException;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.FieldError;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -34,6 +36,32 @@ public class GlobalExceptionHandler {
                 "Bad Request",
                 "Validation failed",
                 fieldErrors);
+        return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleMalformedJson(HttpMessageNotReadableException ex) {
+        String message = "Request body is invalid. Please check JSON syntax and value types.";
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+
+        Throwable cause = ex.getMostSpecificCause();
+        if (cause instanceof InvalidFormatException ife) {
+            String field = "requestBody";
+            if (!ife.getPath().isEmpty()) {
+                String rawField = ife.getPath().get(ife.getPath().size() - 1).getDescription();
+                field = normalizePathField(rawField);
+            }
+            String expected = ife.getTargetType() != null ? ife.getTargetType().getSimpleName() : "valid type";
+            fieldErrors.put(field, "Invalid value type. Expected " + expected + ".");
+            message = "One or more fields have invalid types.";
+        }
+
+        ErrorResponse body = new ErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                message,
+                fieldErrors.isEmpty() ? null : fieldErrors);
         return ResponseEntity.badRequest().body(body);
     }
 
@@ -120,5 +148,18 @@ public class GlobalExceptionHandler {
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message) {
         return ResponseEntity.status(status)
                 .body(ErrorResponse.of(status.value(), status.getReasonPhrase(), message));
+    }
+
+    private String normalizePathField(String rawField) {
+        if (rawField == null || rawField.isBlank()) {
+            return "requestBody";
+        }
+        String normalized = rawField.replace("\"", "");
+        int start = normalized.indexOf('[');
+        int end = normalized.indexOf(']');
+        if (start >= 0 && end > start) {
+            return normalized.substring(start + 1, end);
+        }
+        return normalized;
     }
 }

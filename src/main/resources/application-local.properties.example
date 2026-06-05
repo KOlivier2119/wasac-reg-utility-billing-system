@@ -4,19 +4,20 @@
 # Database
 DB_URL=jdbc:postgresql://localhost:5432/billing_db
 DB_USERNAME=postgres
-DB_PASSWORD=your_db_password
+DB_PASSWORD=postgres
 
-# Mail (leave MAIL_PASSWORD empty to use console/log delivery)
+# Mail — set credentials for real OTP emails; leave MAIL_PASSWORD empty for console/log mode
 MAIL_HOST=smtp.gmail.com
 MAIL_PORT=587
-MAIL_USERNAME=your_email@example.com
-MAIL_PASSWORD=your_smtp_app_password
-MAIL_FROM=no-reply@wasac.local
-# app.mail.mode=smtp
+MAIL_USERNAME=your_email@gmail.com
+MAIL_PASSWORD=your_gmail_app_password
+MAIL_FROM=your_email@gmail.com
+app.mail.mode=smtp
 
-# Security — generate with: openssl rand -base64 32
-JWT_SECRET=your_base64_jwt_secret_min_256_bits
+# JWT — MUST be valid Base64. Generate with: openssl rand -base64 32
+# Omit this line entirely to use the dev default from application.properties.
+JWT_SECRET=Yk9wQ2x2N3pHc1J0VWlPcEFzRGZHaEprTHpYY1ZiTm1Rd0VyVHk=
 
 # Seed admin (first startup only)
 ADMIN_EMAIL=admin@wasac.local
-ADMIN_PASSWORD=change_me
+ADMIN_PASSWORD=admin12345

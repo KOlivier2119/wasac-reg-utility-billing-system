@@ -46,7 +46,7 @@ class MeterReadingServiceTest {
     void setUp() {
         readingDate = LocalDate.of(2026, 3, 15);
         var customer = customerService.create(new CreateCustomerRequest(
-                "Test Customer", "TEST-NID-001", "testcust@wasac.local",
+                "Test Customer", "1100000000000003", "testcust@wasac.local",
                 "+250700000099", "Kigali", null, null));
         var meter = meterService.create(new CreateMeterRequest(
                 "TST-001", MeterType.WATER, LocalDate.of(2025, 1, 1), null, customer.id()));

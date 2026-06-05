@@ -20,6 +20,7 @@ import com.wasac.billing.exception.ResourceNotFoundException;
 import com.wasac.billing.repository.BillRepository;
 import com.wasac.billing.repository.MeterReadingRepository;
 import com.wasac.billing.repository.MeterRepository;
+import com.wasac.billing.service.mail.MailService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -39,6 +40,7 @@ public class BillingService {
     private final MeterRepository meterRepository;
     private final MeterReadingRepository meterReadingRepository;
     private final TariffService tariffService;
+    private final MailService mailService;
 
     @Transactional(readOnly = true)
     public List<BillResponse> findAll() {
@@ -119,6 +121,12 @@ public class BillingService {
         bill.setOutstandingBalance(bill.getTotalAmount());
 
         Bill saved = billRepository.save(bill);
+        mailService.sendBillGeneratedEmail(
+                customer.getEmail(),
+                customer.getFullNames(),
+                formatBillingPeriod(saved.getBillingMonth(), saved.getBillingYear()),
+                saved.getTotalAmount(),
+                saved.getOutstandingBalance());
         return toResponse(saved);
     }
 
@@ -178,6 +186,10 @@ public class BillingService {
         }
 
         return total;
+    }
+
+    private static String formatBillingPeriod(int month, int year) {
+        return String.format("%02d/%d", month, year);
     }
 
     private BillResponse toResponse(Bill bill) {
